@@ -1,0 +1,5 @@
+defaultProject: outwaterdemo-da1
+defaultLocation: US
+defaultDataset: dataform_default
+defaultAssertionDataset: dataform_assertions
+dataformCoreVersion: 3.0.0

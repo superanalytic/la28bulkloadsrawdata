@@ -1,0 +1,8 @@
+{
+  "name": "la28-bq-dataform-ingestion",
+  "version": "1.0.0",
+  "description": "Dataform ELT pipeline for GCS Parquet folder-based ingestion into BigQuery",
+  "dependencies": {
+    "@dataform/core": "3.0.0"
+  }
+}
