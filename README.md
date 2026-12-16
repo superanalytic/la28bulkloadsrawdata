@@ -52,7 +52,7 @@ OPTIONS (location = 'US');
 LOAD DATA OVERWRITE ${self()}
 FROM FILES (
   format = 'PARQUET',
-  uris = ['gs://la28-demo2/Arrivals_and_Departures/*.parquet']
+  uris = ['gs://la28-demo2/[Your GCP Storage folder name]/*.parquet']
 );
 ```
 
@@ -64,7 +64,7 @@ FROM FILES (
 - **Idempotent**: `LOAD DATA OVERWRITE` ensures scheduled executions produce consistent, reproducible state.
 - **Downstream Dataform Referencing**: Because `hasOutput: true` is configured, other Dataform SQLX models can reference the ingested tables:
   ```sql
-  SELECT * FROM ${ref("Arrivals_and_Departures", "dim_and_routes")}
+  SELECT * FROM ${ref("[Your GCP Storage folder name]", "dim_and_routes")}
   ```
 
 ---
@@ -83,7 +83,7 @@ Alternatively, using `gcloud`:
 ```bash
 gcloud dataform repositories create la28-bq-ingestion \
     --location="us-central1" \
-    --project="outwaterdemo-da1"
+    --project="[Your GCP Project ID]"
 ```
 
 ### Step 2: Grant Dataform Service Account Permissions
@@ -93,7 +93,7 @@ Grant it:
 - `roles/storage.objectViewer` on `gs://la28-demo2`
 
 ```bash
-PROJECT_NUMBER=$(gcloud projects describe outwaterdemo-da1 --format="value(projectNumber)")
+PROJECT_NUMBER=$(gcloud projects describe [Your GCP Project ID] --format="value(projectNumber)")
 
 gcloud projects add-iam-policy-binding outwaterdemo-da1 \
     --member="serviceAccount:service-${PROJECT_NUMBER}@gcp-sa-dataform.iam.gserviceaccount.com" \
@@ -120,51 +120,7 @@ gcloud storage buckets add-iam-policy-binding gs://la28-demo2 \
    - Frequency: e.g. `0 2 * * *` (Daily at 2:00 AM)
    - Included tags: `la28_ingestion`
 
-### Option B: Cloud Composer (Apache Airflow) DAG
-Execute Dataform compilations and invocations inside an Airflow DAG:
 
-```python
-from datetime import datetime
-from airflow import DAG
-from airflow.providers.google.cloud.operators.dataform import (
-    DataformCreateCompilationResultOperator,
-    DataformCreateWorkflowInvocationOperator,
-)
-
-with DAG(
-    "dataform_la28_ingestion",
-    schedule_interval="@daily",
-    start_date=datetime(2026, 1, 1),
-    catchup=False,
-) as dag:
-
-    create_compilation = DataformCreateCompilationResultOperator(
-        task_id="create_compilation",
-        project_id="outwaterdemo-da1",
-        region="us-central1",
-        repository_id="la28-bq-ingestion",
-        compilation_result={
-            "git_commitish": "main",
-        },
-    )
-
-    invoke_workflow = DataformCreateWorkflowInvocationOperator(
-        task_id="invoke_workflow",
-        project_id="outwaterdemo-da1",
-        region="us-central1",
-        repository_id="la28-bq-ingestion",
-        workflow_invocation={
-            "compilation_result": "{{ task_instance.xcom_pull('create_compilation')['name'] }}",
-            "invocation_config": {
-                "included_tags": ["la28_ingestion"],
-            },
-        },
-    )
-
-    create_compilation >> invoke_workflow
-```
-
----
 
 ## 5. Synchronizing New GCS Folders & Files
 
@@ -173,7 +129,7 @@ When new folders or Parquet files are added to `gs://la28-demo2`, run:
 ```bash
 python3 dataform/sync_dataform_from_gcs.py \
     --bucket la28-demo2 \
-    --project-id outwaterdemo-da1 \
+    --project-id [Your GCP Project ID] \
     --location US
 ```
 
