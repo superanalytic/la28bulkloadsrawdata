@@ -1,4 +1,4 @@
-defaultProject: outwaterdemo-da1
+defaultProject: [your GCP project name]
 defaultLocation: US
 defaultDataset: dataform_default
 defaultAssertionDataset: dataform_assertions
