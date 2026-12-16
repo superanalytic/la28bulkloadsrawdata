@@ -1,0 +1,22 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  schema: "Sport",
+  name: "dim_sessions",
+  description: "Ingests dim_sessions table from gs://la28-demo2/Sport/dim_sessions.parquet",
+  tags: ["la28_ingestion", "sport"]
+}
+
+-- Step 1: Ensure destination dataset exists in the designated BigQuery region
+CREATE SCHEMA IF NOT EXISTS `${self().database}.${self().schema}`
+OPTIONS (
+  location = 'US',
+  description = 'LA28 Sport dataset provisioned by Dataform'
+);
+
+-- Step 2: Ingest all Parquet files under this folder with schema auto-detection
+LOAD DATA OVERWRITE ${self()}
+FROM FILES (
+  format = 'PARQUET',
+  uris = ['gs://la28-demo2/Sport/*.parquet']
+);

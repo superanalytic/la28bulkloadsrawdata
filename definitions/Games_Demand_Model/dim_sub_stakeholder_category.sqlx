@@ -1,0 +1,22 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  schema: "Games_Demand_Model",
+  name: "dim_sub_stakeholder_category",
+  description: "Ingests dim_sub_stakeholder_category table from gs://la28-demo2/Games_Demand_Model/dim_sub_stakeholder_category.parquet",
+  tags: ["la28_ingestion", "games_demand_model"]
+}
+
+-- Step 1: Ensure destination dataset exists in the designated BigQuery region
+CREATE SCHEMA IF NOT EXISTS `${self().database}.${self().schema}`
+OPTIONS (
+  location = 'US',
+  description = 'LA28 Games Demand Model dataset provisioned by Dataform'
+);
+
+-- Step 2: Ingest all Parquet files under this folder with schema auto-detection
+LOAD DATA OVERWRITE ${self()}
+FROM FILES (
+  format = 'PARQUET',
+  uris = ['gs://la28-demo2/Games_Demand_Model/*.parquet']
+);

@@ -1,0 +1,22 @@
+config {
+  type: "operations",
+  hasOutput: true,
+  schema: "Arrivals_and_Departures",
+  name: "dim_and_routes",
+  description: "Ingests dim_and_routes table from gs://la28-demo2/Arrivals_and_Departures/dim_and_routes.parquet",
+  tags: ["la28_ingestion", "arrivals_and_departures"]
+}
+
+-- Step 1: Ensure destination dataset exists in the designated BigQuery region
+CREATE SCHEMA IF NOT EXISTS `${self().database}.${self().schema}`
+OPTIONS (
+  location = 'US',
+  description = 'LA28 Arrivals and Departures dataset provisioned by Dataform'
+);
+
+-- Step 2: Ingest all Parquet files under this folder with schema auto-detection
+LOAD DATA OVERWRITE ${self()}
+FROM FILES (
+  format = 'PARQUET',
+  uris = ['gs://la28-demo2/Arrivals_and_Departures/*.parquet']
+);
